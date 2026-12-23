@@ -1,0 +1,7 @@
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: #100e0c; color: #f2eadc; font-family: system-ui, sans-serif; }
+nav { display: flex; gap: 8px; padding: 8px; }
+main { display: grid; place-items: center; min-height: 0; background: #26301f; }
+/* The ad strip is its own grid row, so it can never cover the play area or its controls. */
+footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+.ad-slot { height: 102px; min-width: 0; }
+@media (max-width: 600px), (max-height: 500px) { .ad-slot { height: 72px; } }

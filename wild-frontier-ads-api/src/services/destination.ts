@@ -1,0 +1,24 @@
+import { isIP } from 'net';
+import { env } from '../config/env';
+
+// Returns a normalised URL, or null when the destination is not allowed.
+export function safeDestination(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  if (url.username || url.password) return null;
+
+  const host = url.hostname.toLowerCase();
+  const bare = host.replace(/^\[|\]$/g, '');
+  if (isIP(bare) || !host.includes('.') || host.endsWith('.local') || host.endsWith('.localhost')) return null;
+
+  const allowed = env.ALLOWED_DESTINATION_HOSTS;
+  if (allowed.length && !allowed.some((h) => host === h || host.endsWith(`.${h}`))) return null;
+  // Keep the advertiser's exact URL. URL is used only for validation; do not
+  // normalize it, append a slash, or otherwise change the redirect target.
+  return raw.trim();
+}

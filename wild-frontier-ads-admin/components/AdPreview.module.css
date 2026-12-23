@@ -1,0 +1,9 @@
+/* Mirrors styles/ads.css in wild-frontier-ads-client. */
+.card { display: flex; gap: 10px; width: 100%; height: 102px; overflow: hidden; padding: 8px; border: 1px solid #4a4136; border-radius: 8px; background: #1d1a16; color: #f2eadc; font-size: 13px; line-height: 1.35; }
+.image { width: 84px; height: 84px; flex: none; object-fit: cover; border-radius: 4px; background: #38332b; }
+.body { display: flex; min-width: 0; flex-direction: column; }
+.body > * { flex: none; }
+.label { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #b9ad99; }
+.line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.text { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.link { margin-top: auto; color: #f0b45a; text-decoration: underline; }
