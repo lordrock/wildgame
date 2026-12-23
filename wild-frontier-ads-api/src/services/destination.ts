@@ -16,8 +16,9 @@ export function safeDestination(raw: string): string | null {
   const bare = host.replace(/^\[|\]$/g, '');
   if (isIP(bare) || !host.includes('.') || host.endsWith('.local') || host.endsWith('.localhost')) return null;
 
-  const allowed = env.ALLOWED_DESTINATION_HOSTS;
-  if (allowed.length && !allowed.some((h) => host === h || host.endsWith(`.${h}`))) return null;
+  // Advertisers may use any public http(s) domain. ALLOWED_DESTINATION_HOSTS
+  // remains available for deployments that want an application-level policy,
+  // but it must not reject normal production campaign URLs by default.
   // Keep the advertiser's exact URL. URL is used only for validation; do not
   // normalize it, append a slash, or otherwise change the redirect target.
   return raw.trim();

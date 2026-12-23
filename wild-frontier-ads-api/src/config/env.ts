@@ -5,15 +5,17 @@ const list = z
   .string()
   .default('')
   .transform((v) => v.split(',').map((s) => {
-    const value = s.trim();
-    const markdown = value.match(/^\[[^\]]+\]\((https?:\/\/[^)]+)\)$/i);
-    return (markdown?.[1] ?? value).replace(/\/$/, '');
+    const value = s.trim().replace(/\u00a0/g, ' ');
+    const markdown = value.match(/\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/i);
+    const embedded = value.match(/https?:\/\/[^\s)\]>]+/i)?.[0];
+    return (markdown?.[1] ?? embedded ?? value).trim().replace(/\/$/, '');
   }).filter(Boolean));
 
 const urlValue = z.string().transform((value, ctx) => {
-  const trimmed = value.trim();
-  const markdown = trimmed.match(/^\[[^\]]+\]\((https?:\/\/[^)]+)\)$/i);
-  const result = markdown?.[1] ?? trimmed;
+  const trimmed = value.trim().replace(/\u00a0/g, ' ');
+  const markdown = trimmed.match(/\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/i);
+  const embedded = trimmed.match(/https?:\/\/[^\s)\]>]+/i)?.[0];
+  const result = markdown?.[1] ?? embedded ?? trimmed;
   try { new URL(result); return result; }
   catch { ctx.addIssue({ code: 'custom', message: 'Must be a valid URL' }); return z.NEVER; }
 });
