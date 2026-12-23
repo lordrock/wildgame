@@ -30,6 +30,10 @@ const schema = z.object({
   ALLOWED_DESTINATION_HOSTS: list,
   // Comma-separated starter destination URLs created on first API startup.
   DEFAULT_AD_URLS: list,
+  // Backwards-compatible aliases for Render deployments that used an older name.
+  ADS_URLS: list,
+  ADS_URL: list,
+  AD_URL: list,
   DEFAULT_AD_IMAGE_URL: urlValue.default('https://placehold.co/600x400/png'),
   UPLOAD_DIR: z.string().default('uploads'),
   // UTC is location-neutral and produces one consistent day boundary worldwide.
@@ -37,4 +41,17 @@ const schema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
-export const env = schema.parse(process.env);
+const parsed = schema.parse(process.env);
+
+// DEFAULT_AD_URLS is canonical. The aliases prevent a deployment typo from
+// silently leaving old starter links in MongoDB.
+export const env = {
+  ...parsed,
+  DEFAULT_AD_URLS: parsed.DEFAULT_AD_URLS.length
+    ? parsed.DEFAULT_AD_URLS
+    : parsed.ADS_URLS.length
+      ? parsed.ADS_URLS
+      : parsed.ADS_URL.length
+        ? parsed.ADS_URL
+        : parsed.AD_URL,
+};
