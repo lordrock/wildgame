@@ -31,9 +31,9 @@ async function createStarterAds() {
       continue;
     }
     await AdCampaign.findOneAndUpdate(
-      { title: `Starter ad ${index + 1}`, destinationUrl, deletedAt: null },
+      { title: `Starter ad ${index + 1}`, deletedAt: null },
       {
-        $setOnInsert: {
+        $set: {
           title: `Starter ad ${index + 1}`,
           description: 'Discover this featured promotion.',
           imageUrl: env.DEFAULT_AD_IMAGE_URL,

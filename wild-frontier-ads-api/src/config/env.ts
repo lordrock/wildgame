@@ -4,7 +4,19 @@ import { z } from 'zod';
 const list = z
   .string()
   .default('')
-  .transform((v) => v.split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean));
+  .transform((v) => v.split(',').map((s) => {
+    const value = s.trim();
+    const markdown = value.match(/^\[[^\]]+\]\((https?:\/\/[^)]+)\)$/i);
+    return (markdown?.[1] ?? value).replace(/\/$/, '');
+  }).filter(Boolean));
+
+const urlValue = z.string().transform((value, ctx) => {
+  const trimmed = value.trim();
+  const markdown = trimmed.match(/^\[[^\]]+\]\((https?:\/\/[^)]+)\)$/i);
+  const result = markdown?.[1] ?? trimmed;
+  try { new URL(result); return result; }
+  catch { ctx.addIssue({ code: 'custom', message: 'Must be a valid URL' }); return z.NEVER; }
+});
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -18,7 +30,7 @@ const schema = z.object({
   ALLOWED_DESTINATION_HOSTS: list,
   // Comma-separated starter destination URLs created on first API startup.
   DEFAULT_AD_URLS: list,
-  DEFAULT_AD_IMAGE_URL: z.string().url().default('https://placehold.co/600x400/png'),
+  DEFAULT_AD_IMAGE_URL: urlValue.default('https://placehold.co/600x400/png'),
   UPLOAD_DIR: z.string().default('uploads'),
   // UTC is location-neutral and produces one consistent day boundary worldwide.
   ANALYTICS_TIMEZONE: z.string().default('UTC'),
