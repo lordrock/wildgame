@@ -22,3 +22,13 @@ export function safeDestination(raw: string): string | null {
   // normalize it, append a slash, or otherwise change the redirect target.
   return raw.trim();
 }
+
+/**
+ * Environment-controlled starter ads must use the current Render value even
+ * when an older starter document already exists in MongoDB.
+ */
+export function starterDestination(title: string, stored: string): string {
+  const match = title.match(/^Starter ad (\d+)$/);
+  const configured = match && env.DEFAULT_AD_URLS[Number(match[1]) - 1];
+  return configured && safeDestination(configured) ? configured.trim() : stored;
+}

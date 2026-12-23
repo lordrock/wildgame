@@ -5,6 +5,7 @@ import { AdCampaign, LOCATIONS, STAGES } from '../models';
 import { activeAds, eligibleFilter } from '../services/eligibility';
 import { readServeToken } from '../services/serveToken';
 import { recordClick, recordImpression } from '../services/tracking';
+import { starterDestination } from '../services/destination';
 
 export const adsRouter = Router();
 
@@ -43,5 +44,5 @@ adsRouter.post('/click', express.urlencoded({ extended: false, limit: '4kb' }), 
   }
   // A tracking failure must not strand the player.
   await recordClick(req, claims, body.visitorId).catch((e) => console.error('click not recorded', e));
-  res.set('Cache-Control', 'no-store').redirect(303, campaign.destinationUrl);
+  res.set('Cache-Control', 'no-store').redirect(303, starterDestination(campaign.title, campaign.destinationUrl));
 });

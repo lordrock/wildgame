@@ -1,5 +1,6 @@
 import { AdCampaign, AdPlacement, Location, Setting } from '../models';
 import { signServeToken } from './serveToken';
+import { starterDestination } from './destination';
 
 export const eligibleFilter = (now = new Date()) => ({
   status: 'active' as const,
@@ -30,7 +31,7 @@ export async function activeAds(location?: Location) {
           title: c.title,
           description: c.description,
           imageUrl: c.imageUrl,
-          destinationUrl: c.destinationUrl,
+          destinationUrl: starterDestination(c.title, c.destinationUrl),
           endDate: c.endDate,
           token: signServeToken(c.campaignId, p.placementId),
         })),
